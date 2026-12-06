@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Read the Host module envelope and submit a revision-checked update with `saas_sdk.platform_admin`.
+- Platform administration uses Host v0.0.121. The datasource and Work Context facades retain their v0.0.94 bindings.
+
+
 ## Unreleased
 
 - Add `datasource.invoke`, `lookup`, `declare_operations` and

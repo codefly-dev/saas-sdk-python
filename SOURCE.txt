@@ -11,4 +11,11 @@ messages:
 custom options + shared descriptors stripped — see scripts/generate.sh
 
 module version: 0.1.0 (module/module.package.codefly.yaml)
-This SDK's release is matched to the saas-starter module version above.
+This Host module version is the one used for the original SDK surfaces.
+
+PlatformAdmin source: codefly-dev/module-saas-starter@v0.0.121
+Annotated tag object: 995f7f06b32cf98f54dd2a11ec43485673466836
+Resolved commit: 0abfd5d5c644efa54685258d5276d5571568b2ed
+Service: saas.accounts.v1.PlatformAdminService (platform_admin.proto)
+Module version: 0.2.0, the SDK release adding this service.
+The existing SDK surfaces retain their original generation ref. Both releases carry identical saas.jobs.v1 bindings.
