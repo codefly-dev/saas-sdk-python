@@ -20,6 +20,10 @@ alongside its tag object and resolved commit. Read it before regenerating:
 fetch and check out that tag in a separate `module-saas-starter` checkout.
 The generation ref is the tag name, not a branch or PR-head SHA.
 
+Platform administration uses the separate published Host release under `PlatformAdmin source`
+in `SOURCE.txt`. Run `scripts/generate.sh --platform-admin <admin-host>/module/services/accounts/proto`
+from that source. Shared jobs bindings must match the original SDK surfaces.
+
 ## The walk
 
 From a checkout of `module-saas-starter`:

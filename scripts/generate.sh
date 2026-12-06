@@ -3,6 +3,8 @@
 #
 # Usage: scripts/generate.sh <module-saas-starter>/module/services/accounts/proto [<codefly-dev/core>/proto]
 #
+# Usage: scripts/generate.sh --platform-admin <platform-admin-host>/module/services/accounts/proto
+#
 # The bindings deliberately embed only the accounts protos this SDK exposes: the
 # custom options (buf.validate, saas.policy) and their shared descriptors, plus
 # the google.api HTTP and codefly.runnable annotations, are stripped, so this SDK
@@ -10,6 +12,11 @@
 # sibling saas SDK). The google.protobuf well-known types stay runtime types.
 # See scripts/strip_options.py.
 set -euo pipefail
+mode=accounts
+if [[ ${1:-} == --platform-admin ]]; then
+  mode=platform-admin
+  shift
+fi
 proto_dir="$(cd "$1" && pwd)"
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
@@ -24,6 +31,22 @@ protos=(
   saas/accounts/v1/work_contexts.proto
 )
 
+# Platform administration is generated against its own recorded Host release.
+# Keep the existing accounts facades on the release their consumers speak.
+if [[ $mode == platform-admin ]]; then
+  protos=(
+    host/installation/v1/installation.proto
+    saas/accounts/v1/accessible_scopes.proto
+    saas/accounts/v1/authorization.proto
+    saas/accounts/v1/common.proto
+    saas/accounts/v1/installations.proto
+    saas/accounts/v1/platform_admin.proto
+    saas/accounts/v1/solution_registry.proto
+    saas/events/v1/operations.proto
+    saas/jobs/v1/jobs.proto
+  )
+fi
+
 # buf resolves --path relative to the working directory, so build from inside
 # the proto module.
 paths=()
@@ -37,6 +60,12 @@ for proto in "${protos[@]}"; do
   # strip_options.py moves a proto another proto imports under saas_sdk/_gen/.
   dir="$(dirname "$proto")"
   [ -f "$tmp/out/${dir}/${base}_pb2.py" ] || dir="saas_sdk/_gen"
+  if [[ $mode == platform-admin && $proto == saas/jobs/v1/jobs.proto ]]; then
+    # Both service families import these symbols in the same descriptor pool.
+    cmp "$tmp/out/${dir}/${base}_pb2.py" "$repo_root/src/saas_sdk/_gen/${base}_pb2.py"
+    cmp "$tmp/out/${dir}/${base}_pb2.pyi" "$repo_root/src/saas_sdk/_gen/${base}_pb2.pyi"
+    continue
+  fi
   cp "$tmp/out/${dir}/${base}_pb2.py"  "$repo_root/src/saas_sdk/_gen/${base}_pb2.py"
   cp "$tmp/out/${dir}/${base}_pb2.pyi" "$repo_root/src/saas_sdk/_gen/${base}_pb2.pyi"
 done

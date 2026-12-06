@@ -17,7 +17,7 @@ Packages:
   the accounts public proto at the ref recorded in `SOURCE.txt`. Only message
   types are generated; the runtime owns the Connect transport, so there are no
   client/server stubs. The bindings embed **only** the accounts protos this SDK
-  exposes (`datasource.proto`, `work_contexts.proto`) — the `buf.validate` /
+  exposes (`datasource.proto`, `work_contexts.proto`, `platform_admin.proto` and their message dependencies) — the `buf.validate` /
   `saas.policy` custom options, the `google.api` HTTP and `codefly.runnable`
   annotations and their shared descriptors are stripped during generation,
   so this SDK never registers
@@ -45,6 +45,9 @@ Packages:
   `gateway` is any value exposing `unary(procedure, request, response_type)` —
   which `solution_runtime.Gateway` already satisfies. The runtime stays
   datasource-agnostic and takes **no** dependency on this SDK.
+- **`saas_sdk.platform_admin`** exposes `get_module_envelope(gateway)` and
+  `put_module_envelope(gateway, expected_revision=revision, document=json_text)`.
+  The gateway supplies the operator credential. A concurrent update causes the write to fail.
 - **`saas_sdk.work_context`** — both halves of the `x-codefly-work-context`
   feature. **Mint side**, a delegated caller mints a short-lived context at turn
   start and stamps it on outgoing calls. **Callee side**, a service verifies a
@@ -398,6 +401,11 @@ commit as provenance. CI checks out the recorded tag and requires regeneration
 to match byte-for-byte. The generated method gate and Connect tests must pass
 against that contract; there are no replacement fixture protos. Match the host
 module version before publishing the SDK; regeneration alone does not release it.
+
+The platform administrator facade uses the separate Host tag recorded under
+`PlatformAdmin source` in `SOURCE.txt`. Generate its bindings with
+`scripts/generate.sh --platform-admin <platform-admin-host>/module/services/accounts/proto`.
+Both tags must produce identical shared jobs bindings.
 
 ## Consuming
 

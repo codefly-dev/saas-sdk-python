@@ -60,12 +60,23 @@ jobs:
           echo "ref=${line#*@}" >> "$GITHUB_OUTPUT"
           echo "proto=$proto" >> "$GITHUB_OUTPUT"
           echo "source: codefly-dev/module-saas-starter@${line#*@} ($proto)"
+          admin_ref=$(sed -n 's/^PlatformAdmin source: codefly-dev\/module-saas-starter@//p' sdk/SOURCE.txt)
+          test -n "$admin_ref"
+          echo "admin_ref=$admin_ref" >> "$GITHUB_OUTPUT"
       # The source repo is public, so the default token is enough.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: codefly-dev/module-saas-starter
           ref: ${{ steps.source.outputs.ref }}
           path: source
+          sparse-checkout: ${{ steps.source.outputs.proto }}
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codefly-dev/module-saas-starter
+          ref: ${{ steps.source.outputs.admin_ref }}
+          path: admin-source
           sparse-checkout: ${{ steps.source.outputs.proto }}
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -78,7 +89,9 @@ jobs:
           version: ${{ env.BUF_VERSION }}
           setup_only: true
       - name: regenerate src/saas_sdk/_gen
-        run: sdk/scripts/generate.sh "source/${{ steps.source.outputs.proto }}"
+        run: |
+          sdk/scripts/generate.sh "source/${{ steps.source.outputs.proto }}"
+          sdk/scripts/generate.sh --platform-admin "admin-source/${{ steps.source.outputs.proto }}"
       - name: require no drift
         working-directory: sdk
         run: |

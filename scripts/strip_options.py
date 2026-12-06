@@ -27,6 +27,14 @@ from google.protobuf import descriptor_pb2
 DROP_DEP_PREFIXES = ("buf/validate/", "saas/policy/", "google/api/", "codefly/runnable/")
 
 
+def strip_enum_options(enum):
+    # allow_alias is part of protobuf semantics. Erasing it invalidates aliases.
+    allow_alias = enum.options.allow_alias
+    enum.ClearField("options")
+    if allow_alias:
+        enum.options.allow_alias = True
+
+
 def clear_message(message):
     message.ClearField("options")
     for field in message.field:
@@ -34,7 +42,7 @@ def clear_message(message):
     for nested in message.nested_type:
         clear_message(nested)
     for enum in message.enum_type:
-        enum.ClearField("options")
+        strip_enum_options(enum)
 
 
 def strip(file_proto):
@@ -46,7 +54,7 @@ def strip(file_proto):
     for message in file_proto.message_type:
         clear_message(message)
     for enum in file_proto.enum_type:
-        enum.ClearField("options")
+        strip_enum_options(enum)
     for service in file_proto.service:
         service.ClearField("options")
         for method in service.method:
