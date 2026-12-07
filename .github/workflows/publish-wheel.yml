@@ -33,23 +33,26 @@ jobs:
         with:
           version: 1.4.0
       - name: Build wheel from tagged source
+        id: build
         run: |
           set -eu
           [[ "$SDK_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           commit=$(git rev-parse "refs/tags/$SDK_TAG^{commit}")
           git merge-base --is-ancestor "$commit" HEAD
+          echo "revision=$commit" >> "$GITHUB_OUTPUT"
           git worktree add --detach "$RUNNER_TEMP/source" "$commit"
           SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$commit")
           export SOURCE_DATE_EPOCH
           python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/dist" "$RUNNER_TEMP/source"
       - name: Publish to GitHub Packages and verify by digest
         env:
+          SDK_REVISION: ${{ steps.build.outputs.revision }}
           REGISTRY_TOKEN: ${{ github.token }}
         run: |
           # Restrict where the built-in GitHub credential is sent.
           [[ "${WHEEL_NAMESPACE%%/*}" == ghcr.io ]]
           printf '%s' "$REGISTRY_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          scripts/publish-wheel.sh "$WHEEL_NAMESPACE" "$SDK_TAG" "$RUNNER_TEMP/dist"
+          scripts/publish-wheel.sh "$WHEEL_NAMESPACE" "$SDK_TAG" "$RUNNER_TEMP/dist" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SDK_REVISION"
       - name: Install the verified wheel
         run: |
           python -m venv "$RUNNER_TEMP/wheel-test"

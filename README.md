@@ -455,5 +455,6 @@ namespace from infrastructure intent and dispatches the SDK's
 `publish-wheel.yml` workflow on main with that namespace and a release tag.
 The workflow builds the tagged source, verifies the wheel metadata against the
 tag, and pushes a single wheel layer under its normalized Python project name.
+Each OCI manifest records the SDK source repository and full tagged commit SHA.
 Its final receipt reports the repository, OCI manifest digest, wheel filename,
 and wheel SHA-256 after pulling the manifest by digest and comparing the file.

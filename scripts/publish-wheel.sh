@@ -4,6 +4,10 @@ set -euo pipefail
 namespace=${1:?expected environment-resolved OCI namespace}
 tag=${2:?expected SDK release tag}
 dist=${3:?expected wheel directory}
+source_url=${4:?expected source repository URL}
+revision=${5:?expected tagged source commit}
+[[ $source_url =~ ^https://[A-Za-z0-9.-]+/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid source URL" >&2; exit 1; }
+[[ $revision =~ ^[a-f0-9]{40}$ ]] || { echo "expected full tagged commit SHA" >&2; exit 1; }
 cd "$dist"
 shopt -s nullglob
 wheels=(*.whl)
@@ -41,7 +45,9 @@ artifact=application/vnd.python.wheel.v1
 if oras manifest fetch "$ref" > /dev/null 2>lookup.err; then
     echo "Verifying existing $ref" >&2
 elif grep -Eq 'MANIFEST_UNKNOWN|NAME_UNKNOWN|manifest unknown|name unknown|: not found($|:)' lookup.err; then
-    oras push --artifact-type "$artifact" "$ref" "$wheel:$media"
+    oras push --artifact-type "$artifact" \
+        --annotation "org.opencontainers.image.source=$source_url" \
+        --annotation "org.opencontainers.image.revision=$revision" "$ref" "$wheel:$media"
 else
     cat lookup.err >&2
     exit 1
@@ -54,7 +60,9 @@ import hashlib, pathlib, sys
 print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())
 PY
 )
-jq -e --arg media "$media" --arg artifact "$artifact" --arg file "$wheel" --arg hash "sha256:$sha" '
+jq -e --arg source "$source_url" --arg revision "$revision" --arg media "$media" --arg artifact "$artifact" --arg file "$wheel" --arg hash "sha256:$sha" '
+    .annotations["org.opencontainers.image.source"] == $source and
+    .annotations["org.opencontainers.image.revision"] == $revision and
     .artifactType == $artifact and (.layers | length == 1) and
     (.layers[0] | .mediaType == $media and .digest == $hash and .annotations["org.opencontainers.image.title"] == $file)
 ' <<<"$manifest" >/dev/null
