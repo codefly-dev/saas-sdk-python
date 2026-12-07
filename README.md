@@ -447,3 +447,13 @@ This is a strict check of those four files, not the entire repository. The
 `google.rpc` imports need the named stubs: `googleapis-common-protos` alone lacks
 `py.typed` and yields `import-untyped`. The generation script retains its existing
 style outside the Runnable dependency change; repository-wide lint is not clean.
+
+### Publishing a tagged wheel
+
+The environment release command resolves its coordinate's Python wheel OCI
+namespace from infrastructure intent and dispatches the SDK's
+`publish-wheel.yml` workflow on main with that namespace and a release tag.
+The workflow builds the tagged source, verifies the wheel metadata against the
+tag, and pushes a single wheel layer under its normalized Python project name.
+Its final receipt reports the repository, OCI manifest digest, wheel filename,
+and wheel SHA-256 after pulling the manifest by digest and comparing the file.
