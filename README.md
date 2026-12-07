@@ -447,13 +447,3 @@ This is a strict check of those four files, not the entire repository. The
 `google.rpc` imports need the named stubs: `googleapis-common-protos` alone lacks
 `py.typed` and yields `import-untyped`. The generation script retains its existing
 style outside the Runnable dependency change; repository-wide lint is not clean.
-
-### Publishing to PyPI
-
-After tagging the release on main, dispatch the **Publish Python SDK** workflow
-from main with the existing tag (for example, `v0.2.0`). It tests and builds
-the tagged source and verifies that the project name and version match before
-publishing the wheel and source distribution. PyPI trusts the GitHub Actions
-publisher for `codefly-dev/saas-sdk-python`, workflow `publish.yml`,
-environment `pypi`. For the first release, register this as a pending publisher
-in the PyPI project owner's account.
