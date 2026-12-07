@@ -1,0 +1,60 @@
+name: Publish environment wheel
+on:
+  workflow_dispatch:
+    inputs:
+      namespace:
+        description: OCI namespace resolved from the environment's Python wheel binding
+        required: true
+      tag:
+        description: SDK release tag reachable from main
+        required: true
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: publish-wheel-${{ inputs.namespace }}-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      SDK_TAG: ${{ inputs.tag }}
+      WHEEL_NAMESPACE: ${{ inputs.namespace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - uses: oras-project/setup-oras@5cc3515582ec1fc87c694b8ff6b33a716899a7c5
+        with:
+          version: 1.4.0
+      - name: Build wheel from tagged source
+        id: build
+        run: |
+          set -eu
+          [[ "$SDK_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit=$(git rev-parse "refs/tags/$SDK_TAG^{commit}")
+          git merge-base --is-ancestor "$commit" HEAD
+          echo "revision=$commit" >> "$GITHUB_OUTPUT"
+          git worktree add --detach "$RUNNER_TEMP/source" "$commit"
+          SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$commit")
+          export SOURCE_DATE_EPOCH
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/dist" "$RUNNER_TEMP/source"
+      - name: Publish to GitHub Packages and verify by digest
+        env:
+          SDK_REVISION: ${{ steps.build.outputs.revision }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          # Restrict where the built-in GitHub credential is sent.
+          [[ "${WHEEL_NAMESPACE%%/*}" == ghcr.io ]]
+          printf '%s' "$REGISTRY_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          scripts/publish-wheel.sh "$WHEEL_NAMESPACE" "$SDK_TAG" "$RUNNER_TEMP/dist" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SDK_REVISION"
+      - name: Install the verified wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-test"
+          "$RUNNER_TEMP/wheel-test/bin/python" -m pip install "$RUNNER_TEMP"/dist/verified/*.whl
+          "$RUNNER_TEMP/wheel-test/bin/python" -c 'import saas_sdk; from saas_sdk import work_context'
