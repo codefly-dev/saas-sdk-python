@@ -229,7 +229,7 @@ def test_generated_contract_has_all_callable_methods() -> None:
     methods = pb.DESCRIPTOR.services_by_name["DatasourceService"].methods_by_name
     missing = set(_METHODS) - set(methods)
     assert not missing, (
-        f"Regenerate from module-saas-starter#1049; missing RPCs: {sorted(missing)}. "
+        f"Regenerate from module-platform-host#1049; missing RPCs: {sorted(missing)}. "
         "No fixture substitutes for the host proto."
     )
 

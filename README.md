@@ -34,7 +34,7 @@ Packages:
   ds = datasource.new(gateway)
   source = ds.add_github_source(
       org_id=org,
-      repo="codefly-dev/module-saas-starter",
+      repo="codefly-dev/module-platform-host",
       paths=["docs"],
       collection="handbook",
       access_token=token,
@@ -56,7 +56,7 @@ Packages:
 ## Calling a connected source (unreleased)
 
 The call half uses the proto from released host
-[module-saas-starter v0.0.94](https://github.com/codefly-dev/module-saas-starter/releases/tag/v0.0.94),
+[module-platform-host v0.0.94](https://github.com/codefly-dev/module-platform-host/releases/tag/v0.0.94),
 recorded by tag in `SOURCE.txt` with its resolved commit for provenance.
 The bindings have been regenerated from that tag; this SDK surface remains
 unreleased.
@@ -340,7 +340,7 @@ finally:
 
 A current host serves this RPC as cleartext HTTP/2 (h2c) multiplexed onto accounts'
 private `rest` endpoint, and leaves in-cluster transport security to the service
-mesh (module-saas-starter `module/INTERNAL_TRANSPORT.md`). `MeshGRPCClient` dials
+mesh (module-platform-host `module/INTERNAL_TRANSPORT.md`). `MeshGRPCClient` dials
 that resolved `host:port` and adds no TLS; it refuses a URL, a path or credentials
 in the address. Use it only where the mesh enforces mutual TLS on the hop.
 `GRPCClient("https://…", …)` remains for a deployment that terminates server TLS on
@@ -383,11 +383,11 @@ alongside consumers still on protobuf 5.x.
 
 ## Regenerating
 
-The proto source of truth is `module-saas-starter/module/services/accounts/proto`.
+The proto source of truth is `module-platform-host/module/services/accounts/proto`.
 From a checkout of that repo:
 
 ```bash
-scripts/generate.sh <module-saas-starter>/module/services/accounts/proto
+scripts/generate.sh <module-platform-host>/module/services/accounts/proto
 ```
 
 That builds a descriptor image for the exposed protos, strips the custom options
