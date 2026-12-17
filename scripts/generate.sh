@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Regenerate src/saas_sdk/_gen from the accounts proto.
 #
-# Usage: scripts/generate.sh <module-saas-starter>/module/services/accounts/proto [<codefly-dev/core>/proto]
+# Usage: scripts/generate.sh <module-platform-host>/module/services/accounts/proto [<codefly-dev/core>/proto]
 #
 # Usage: scripts/generate.sh --platform-admin <platform-admin-host>/module/services/accounts/proto
 #

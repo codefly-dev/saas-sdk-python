@@ -106,7 +106,7 @@ def test_add_github_source_maps_fields_and_unwraps(server):
 
     source = client.add_github_source(
         org_id="11111111-1111-1111-1111-111111111111",
-        repo="codefly-dev/module-saas-starter",
+        repo="codefly-dev/module-platform-host",
         paths=["docs", "handbook"],
         branch="main",
         collection="handbook",
@@ -116,7 +116,7 @@ def test_add_github_source_maps_fields_and_unwraps(server):
 
     path, request = received[0]
     assert path == "/saas.accounts.v1.DatasourceService/AddGitHubSource"
-    assert request.repo == "codefly-dev/module-saas-starter"
+    assert request.repo == "codefly-dev/module-platform-host"
     assert request.collection_label == "handbook"
     assert request.WhichOneof("boundary") == "collection_label"
     assert request.access_token == "ghp_secret"
@@ -133,7 +133,7 @@ def test_add_github_source_into_an_existing_boundary(server):
 
     client.add_github_source(
         org_id="11111111-1111-1111-1111-111111111111",
-        repo="codefly-dev/module-saas-starter",
+        repo="codefly-dev/module-platform-host",
         boundary_node_id="22222222-2222-2222-2222-222222222222",
     )
 

@@ -7,7 +7,7 @@ Networking dependencies are optional extras so projection remains lightweight.
 Two gRPC transports reach the same RPC. ``MeshGRPCClient`` is the one a current
 host serves: the host's internal tier is cleartext HTTP/2 (h2c) multiplexed onto
 accounts' private ``rest`` endpoint, and in-cluster transport security belongs to
-the service mesh (module-saas-starter ``module/INTERNAL_TRANSPORT.md``). The
+the service mesh (module-platform-host ``module/INTERNAL_TRANSPORT.md``). The
 caller dials the address Codefly resolved for that endpoint; the process adds no
 TLS because the mesh has already authenticated both ends. ``GRPCClient`` keeps
 the explicit server-TLS origin for a deployment that terminates TLS on accounts.

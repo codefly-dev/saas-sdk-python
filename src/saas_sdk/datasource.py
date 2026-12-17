@@ -13,7 +13,7 @@ collection in a few lines::
     ds = datasource.new(gateway)
     source = ds.add_github_source(
         org_id=org,
-        repo="codefly-dev/module-saas-starter",
+        repo="codefly-dev/module-platform-host",
         paths=["docs"],
         collection="handbook",
         access_token=token,

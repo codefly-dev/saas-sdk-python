@@ -1,6 +1,6 @@
-src/saas_sdk/_gen generated from codefly-dev/module-saas-starter@v0.0.94
+src/saas_sdk/_gen generated from codefly-dev/module-platform-host@v0.0.94
 (accounts public proto: module/services/accounts/proto)
-Release tag: https://github.com/codefly-dev/module-saas-starter/releases/tag/v0.0.94
+Release tag: https://github.com/codefly-dev/module-platform-host/releases/tag/v0.0.94
 Annotated tag object: 68f3fd38c721724166ee37e1f5ca75441fd76661
 Resolved commit: 9f6a4aa26edcbcb4d76cf4ffb47f71010e94f4eb
 services:
@@ -13,7 +13,7 @@ custom options + shared descriptors stripped — see scripts/generate.sh
 module version: 0.1.0 (module/module.package.codefly.yaml)
 This Host module version is the one used for the original SDK surfaces.
 
-PlatformAdmin source: codefly-dev/module-saas-starter@v0.0.121
+PlatformAdmin source: codefly-dev/module-platform-host@v0.0.121
 Annotated tag object: 995f7f06b32cf98f54dd2a11ec43485673466836
 Resolved commit: 0abfd5d5c644efa54685258d5276d5571568b2ed
 Service: saas.accounts.v1.PlatformAdminService (platform_admin.proto)
